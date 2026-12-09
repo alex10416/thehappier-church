@@ -8,6 +8,7 @@
 
   var RECENT_COUNT = 4;                 // 옆에 보여 줄 방송 수
   var INCLUDE_FEATURED = false;         // true: 가장 최근 방송부터 4개 / false: 큰 영상으로 나온 방송은 빼고 그다음 4개
+  var AUTO_TEXT = true;                 // true: 설교 제목·본문을 유튜브 방송 제목·설명에서 자동으로 / false: data/content.js 의 값 사용
   var CACHE_MINUTES = 10;               // 같은 방문자가 다시 열 때 목록을 다시 받지 않는 시간
   var SCAN = 25;                        // 최근 업로드 중 몇 개를 살펴볼지 (라이브가 아닌 영상은 건너뜀)
 
@@ -81,7 +82,7 @@
   // 최근 라이브 방송 목록 [{ id, title, start, live }]  (최신순, 예정된 방송은 제외)
   function recentLives() {
     if (!cfg.apiKey) return Promise.reject(new Error("no-key"));
-    var key = "yt-lives-v2-" + String(C.youtubeChannelId || C.youtubeHandle || "");
+    var key = "yt-lives-v3-" + String(C.youtubeChannelId || C.youtubeHandle || "");
     var hit = cacheGet(key, CACHE_MINUTES);
     if (hit) return Promise.resolve(hit);
     return uploadsPlaylist()
@@ -98,7 +99,11 @@
             return l && l.actualStartTime && v.snippet.liveBroadcastContent !== "upcoming";
           })
           .map(function (v) {
-            return { id: v.id, title: v.snippet.title, start: v.liveStreamingDetails.actualStartTime, live: v.snippet.liveBroadcastContent === "live" };
+            return {
+              id: v.id, title: v.snippet.title, start: v.liveStreamingDetails.actualStartTime,
+              live: v.snippet.liveBroadcastContent === "live",
+              desc: String(v.snippet.description || "").slice(0, 600)
+            };
           })
           .sort(function (a, b) { return a.start < b.start ? 1 : -1; });
         cacheSet(key, list);
@@ -106,15 +111,54 @@
       });
   }
 
+  /* ---------- 유튜브 제목·설명에서 설교 정보 뽑기 ---------- */
+  // "20261206 주일예배 '새 일을 행하시는 주님을 찬송하라'" → "새 일을 행하시는 주님을 찬송하라"
+  // 따옴표가 없으면 앞의 날짜만 떼고 제목 전체를 씁니다. ("261108_주일예배" → "주일예배")
+  function sermonTitleFrom(t) {
+    t = String(t || "").trim();
+    var m = /['"‘’“”「『]\s*([^'"‘’“”」』]+?)\s*['"‘’“”」』]/.exec(t);
+    if (m) return m[1];
+    return t.replace(/^\d{6,8}[\s_.-]*/, "") || t;
+  }
+  var BOOKS = ["창세기","출애굽기","레위기","민수기","신명기","여호수아","사사기","룻기","사무엘상","사무엘하","열왕기상","열왕기하",
+    "역대상","역대하","에스라","느헤미야","에스더","욥기","시편","잠언","전도서","아가","이사야","예레미야애가","예레미야","에스겔",
+    "다니엘","호세아","요엘","아모스","오바댜","요나","미가","나훔","하박국","스바냐","학개","스가랴","말라기","마태복음","마가복음",
+    "누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서",
+    "데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한일서",
+    "요한이서","요한삼서","유다서","요한계시록"].sort(function (a, b) { return b.length - a.length; });
+  var VERSE = new RegExp("(" + BOOKS.join("|") + ")\\s*(\\d+)\\s*(?::|장|편)\\s*(\\d+)?\\s*절?(?:\\s*[-~–]\\s*(\\d+)\\s*절?)?");
+  // "이사야 43:15-21", "이사야 43장 15-21절" 같은 표기를 찾아 "이사야 43:15-21" 로 맞춥니다.
+  function scriptureFrom(text) {
+    var m = VERSE.exec(String(text || ""));
+    if (!m) return "";
+    return m[1] + " " + m[2] + (m[3] ? ":" + m[3] + (m[4] ? "-" + m[4] : "") : "");
+  }
+  // 화면에 쓸 설교 정보 (자동이면 유튜브에서, 아니면 data/content.js 에서)
+  function sermonInfo(v) {
+    if (AUTO_TEXT && v && v.title) {
+      return {
+        title: sermonTitleFrom(v.title),
+        scripture: scriptureFrom(v.title) || scriptureFrom(v.desc),
+        preacher: sermon.preacher || "",
+        date: v.start ? fmtDate(v.start) + " 방송" : ""
+      };
+    }
+    return {
+      title: sermon.title || (v && v.title) || "",
+      scripture: sermon.scripture || "",
+      preacher: sermon.preacher || "",
+      date: v && v.start ? fmtDate(v.start) + " 방송" : (sermon.date || "")
+    };
+  }
+
   /* ---------- 화면 그리기 ---------- */
   function renderHome(featured) {
     if (!homePlayer) return;
-    var title = sermon.title || (featured && featured.title) || "";
-    // 설교 정보: 제목·본문은 data/content.js 에서, 방송 날짜는 유튜브에서
-    setText("home-sermon-date", featured && featured.start ? fmtDate(featured.start) + " 방송" : (sermon.date || ""));
+    var info = sermonInfo(featured);
+    var title = info.title;
+    setText("home-sermon-date", info.date);
     setText("home-sermon-title", title);
-    var meta = [sermon.scripture, sermon.preacher].filter(Boolean);
-    setText("home-sermon-meta", meta.join("  /  "));
+    setText("home-sermon-meta", [info.scripture, info.preacher].filter(Boolean).join("  /  "));
     var badge = $("home-live-badge");
     if (badge) badge.hidden = !(featured && featured.live);
 
@@ -152,6 +196,21 @@
     }).join("") + "</ul>";
   }
 
+  function renderSermonPage(featured) {
+    if (!sermonVideo) return;
+    sermonVideo.src = featured ? embedUrl(featured.id) : liveListEmbed;
+    if (!featured || !featured.title) return;      // 유튜브 정보가 없으면 data/content.js 값 그대로
+    var info = sermonInfo(featured);
+    setText("sermon-date", info.date);
+    setText("sermon-title", info.title);
+    setText("sermon-scripture", info.scripture);
+    setText("sermon-preacher", info.preacher);
+    ["sermon-scripture", "sermon-preacher"].forEach(function (id) {
+      var el = $(id);
+      if (el && el.parentNode) el.parentNode.hidden = !el.textContent;   // 비어 있는 줄은 숨김
+    });
+  }
+
   function iframe(src, title) {
     return '<iframe src="' + esc(src) + '" title="' + esc(title || "유튜브 영상") + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" ' +
       'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
@@ -167,13 +226,13 @@
         : list[0] || null;
       renderHome(featured);
       renderRecent((INCLUDE_FEATURED ? list : list.filter(function (v) { return !featured || v.id !== featured.id; })).slice(0, RECENT_COUNT));
-      if (sermonVideo) sermonVideo.src = featured ? embedUrl(featured.id) : liveListEmbed;
+      renderSermonPage(featured);
     })
     .catch(function (err) {
       if (err && err.message !== "no-key" && window.console) console.warn("[유튜브] 최근 방송을 불러오지 못했습니다:", err.message);
       var pinned = sermon.videoId ? { id: sermon.videoId } : null;
       renderHome(pinned);
       renderRecent(null, err && err.message);
-      if (sermonVideo) sermonVideo.src = pinned ? embedUrl(pinned.id) : liveListEmbed;
+      renderSermonPage(pinned);
     });
 })();
