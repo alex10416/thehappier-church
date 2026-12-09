@@ -21,6 +21,8 @@ window.SITE = {
     ],
     address: ["1100 Carter Creek Pkwy", "Bryan, TX 77802"],
     zelle: "amksc.cfn@gmail.com",
+    zelleName: "A&M KOREAN STUDENT CHURCH INC",   // Zelle 받는 분 이름 (보낼 때 확인용)
+    zelleQr: "images/zelle-qr.png",               // 헌금 QR 코드 그림 (비워 두면 표시 안 함)
     supportEmail: "amksc1981@gmail.com",
     youtube: "https://youtube.com/@amkscam3130",
     youtubeHandle: "amkscam3130",               // 유튜브 채널 주소의 @ 뒤 이름
@@ -73,9 +75,9 @@ window.SITE = {
       "“I have come that they may have life, and have it to the full.” (John 10:10)"
     ],
     vision: [
-      { title: "따뜻한 교회", text: "누구든지 환영받고, 삶을 솔직하게 나눌 수 있는 가족 같은 공동체를 이룹니다." },
-      { title: "자라는 교회", text: "말씀과 기도로 함께 배우며, 예수님을 닮아 가는 제자로 자랍니다." },
-      { title: "나누는 교회", text: "받은 사랑을 캠퍼스와 지역 사회, 그리고 열방으로 흘려보냅니다." }
+      { title: "따뜻한 교회", text: "(예시) 누구든지 환영받고, 삶을 솔직하게 나눌 수 있는 가족 같은 공동체를 이룹니다." },
+      { title: "자라는 교회", text: "(예시) 말씀과 기도로 함께 배우며, 예수님을 닮아 가는 제자로 자랍니다." },
+      { title: "나누는 교회", text: "(예시) 받은 사랑을 캠퍼스와 지역 사회, 그리고 열방으로 흘려보냅니다." }
     ]
   },
 
