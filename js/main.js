@@ -115,7 +115,15 @@
   }
   setHTML("pastor-name", esc(pastor.name) + "<small>" + esc(pastor.title) + "</small>");
   setHTML("pastor-bio", (pastor.bio || []).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join(""));
-  setHTML("greeting", (about.greeting || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join(""));
+  // 약력: 묶음(안수, 학력, 목회 이력 …)별로
+  setHTML("pastor-career", (pastor.career || []).map(function (g) {
+    return '<section class="career-group"><h4>' + esc(g.heading) + '</h4><ul class="plain">' +
+      (g.items || []).map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul></section>";
+  }).join(""));
+  // 인사말: \n 은 줄바꿈으로
+  setHTML("greeting", (about.greeting || []).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("") +
+    ((about.greetingVerse || []).length ? '<blockquote class="greeting-verse">' +
+      about.greetingVerse.map(function (v) { return "<p>" + esc(v) + "</p>"; }).join("") + "</blockquote>" : ""));
   setHTML("vision", (about.vision || []).map(function (v) {
     return "<div><h4>" + esc(v.title) + "</h4><p>" + esc(v.text) + "</p></div>";
   }).join(""));
