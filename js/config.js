@@ -11,7 +11,7 @@
    두 값이 비어 있으면 회원 기능은 꺼지고, 나머지 홈페이지는 그대로 작동합니다.
    ===================================================================== */
 window.SUPABASE_CONFIG = {
-  url: "https://duywimpbqaaiszujdgbs.supabase.co/rest/v1/",
+  url: "https://duywimpbqaaiszujdgbs.supabase.co",
   key: "sb_publishable_PzSrHiSAjqqNpWQq67fWiw_yiX-UVzO"
 };
 
