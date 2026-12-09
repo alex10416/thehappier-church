@@ -599,3 +599,18 @@ ul.plain { list-style: none; padding: 0; }
   .vision-sec .vision-lead { text-align: left; }
   .about-h { text-align: left; }
 }
+
+/* =========================================================
+   헌금: Zelle QR 코드
+   ========================================================= */
+.zelle-name { margin-top: 10px !important; font-size: 14.5px; color: var(--ink-soft); letter-spacing: .01em; }
+.zelle-qr { display: flex; align-items: center; gap: 20px; margin: 22px 0 0; padding: 18px; border-radius: 16px; background: var(--white); border: 1px solid var(--line); }
+.zelle-qr img { flex: none; width: 140px; height: 140px; image-rendering: pixelated; }
+.zelle-qr figcaption { font-size: 14.5px; line-height: 1.7; color: var(--ink-soft); }
+.zelle-qr .qr-mobile { display: none; }
+@media (max-width: 640px) {
+  .zelle-qr { flex-direction: column; align-items: flex-start; }
+  .zelle-qr img { width: 160px; height: 160px; }
+  .zelle-qr .qr-desktop { display: none; }
+  .zelle-qr .qr-mobile { display: inline; }
+}
