@@ -97,6 +97,14 @@
   var map = $("map");
   if (map) map.src = "https://www.google.com/maps?q=" + addressQuery + "&z=15&hl=ko&output=embed";
   all("[data-zelle]").forEach(function (el) { el.textContent = C.zelle || ""; });
+  all("[data-zelle-name]").forEach(function (el) {
+    if (C.zelleName) { el.textContent = "받는 분: " + C.zelleName; el.hidden = false; }
+  });
+  all("[data-zelle-qr]").forEach(function (fig) {
+    if (!C.zelleQr) return;
+    fig.querySelector("img").src = C.zelleQr;
+    fig.hidden = false;
+  });
   all("[data-support-email]").forEach(function (el) { el.textContent = C.supportEmail || ""; });
   all("[data-support-mail]").forEach(function (el) {
     el.href = "mailto:" + (C.supportEmail || "") + "?subject=" + encodeURIComponent(C.name + " 후원 문의");
