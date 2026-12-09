@@ -23,6 +23,7 @@ window.SITE = {
     zelle: "amksc.cfn@gmail.com",
     supportEmail: "amksc1981@gmail.com",
     youtube: "https://youtube.com/@amkscam3130",
+    youtubeHandle: "amkscam3130",               // 유튜브 채널 주소의 @ 뒤 이름
     youtubeChannelId: "UCgziFuTu6lZrcTnus-ic4VQ",
     instagram: "amkscmedia"
   },
@@ -53,16 +54,17 @@ window.SITE = {
   },
 
   /* ---------- 3) 주일 설교 ----------
-     영상은 유튜브 채널의 '가장 최근 라이브 방송'이 자동으로 나옵니다.
-     제목과 성경 구절만 매주 고쳐 주세요.
-     특정 영상을 직접 지정하려면 videoId 에 유튜브 주소의 v= 뒤 글자를 적습니다.
-     예) https://www.youtube.com/watch?v=abc123XYZ  →  videoId: "abc123XYZ"      */
+     영상은 유튜브 채널의 '가장 최근 라이브 방송'이 자동으로 나옵니다. (첫 화면, 주일 설교 페이지)
+     설교 제목과 성경 구절은 유튜브에 없어서 매주 여기서 고쳐 주세요.
+     제목을 비워 두면 유튜브 방송 제목이 대신 나옵니다.
+     특정 영상을 고정하고 싶을 때만 videoId 에 유튜브 주소의 v= 또는 /live/ 뒤 글자를 적습니다.
+     예) https://www.youtube.com/live/7TK0IoijVjM  →  videoId: "7TK0IoijVjM"   (평소에는 "" 로 비워 두기) */
   sermon: {
     date: "2026년 11월 8일 주일",
     title: "(예시) 서로 사랑하라",
     scripture: "요한복음 13:34–35",
     preacher: "차동신 목사",
-    videoId: "7TK0IoijVjM"
+    videoId: ""
   },
 
   /* ---------- 4) 찬양 ----------
