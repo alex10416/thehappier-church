@@ -11,8 +11,8 @@
    두 값이 비어 있으면 회원 기능은 꺼지고, 나머지 홈페이지는 그대로 작동합니다.
    ===================================================================== */
 window.SUPABASE_CONFIG = {
-  url: "",
-  key: ""
+  url: "https://duywimpbqaaiszujdgbs.supabase.co/rest/v1/",
+  key: "sb_publishable_PzSrHiSAjqqNpWQq67fWiw_yiX-UVzO"
 };
 
 /* =====================================================================
@@ -24,5 +24,5 @@ window.SUPABASE_CONFIG = {
    비워 두면 최근 라이브 방송 영상만 나오고, 지난 방송 목록 대신 채널 바로가기가 나옵니다.
    ===================================================================== */
 window.YOUTUBE_CONFIG = {
-  apiKey: ""
+  apiKey: "AIzaSyB2NniZMoeKvwnMzZBcrlymFfTz0ZLcPmI"
 };
