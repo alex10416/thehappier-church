@@ -99,22 +99,19 @@
       </svg>
     </section>
 
-    <!-- 최근 설교 + 교회 소식 -->
+    <!-- 최근 설교 + 최근 방송 (js/youtube.js 가 유튜브에서 자동으로 채움) -->
     <section class="sec">
       <div class="wrap home-grid">
-        <article>
-          <div class="home-h"><h2>최근 설교</h2><a class="more" href="sermon.html">설교 영상 보기</a></div>
-          <a class="thumb" href="sermon.html" aria-label="최근 설교 영상 보기">
-            <img id="home-sermon-thumb" alt="" loading="lazy">
-            <span class="play" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
-          </a>
-          <p class="date" id="sermon-date"></p>
-          <h3 class="home-sermon-title" id="sermon-title"></h3>
-          <p class="home-sermon-meta"><span id="sermon-scripture"></span> <span class="sep" aria-hidden="true">/</span> <span id="sermon-preacher"></span></p>
+        <article class="home-sermon">
+          <div class="home-h"><h2>최근 설교</h2><a class="more" href="sermon.html">주일 설교 페이지</a></div>
+          <div class="player" id="home-player"></div>
+          <p class="date"><span class="live-badge" id="home-live-badge" hidden>지금 방송 중</span><span id="home-sermon-date"></span></p>
+          <h3 class="home-sermon-title" id="home-sermon-title"></h3>
+          <p class="home-sermon-meta" id="home-sermon-meta"></p>
         </article>
-        <article>
-          <div class="home-h"><h2>교회 소식</h2><a class="more" href="news.html">소식 전체 보기</a></div>
-          <ul class="plain mini" id="home-news"></ul>
+        <article class="home-recent">
+          <div class="home-h"><h2>지난 방송</h2><a class="more" target="_blank" rel="noopener" data-youtube href="#">유튜브 채널</a></div>
+          <div id="recent-lives"><p class="recent-empty">방송 목록을 불러오는 중입니다.</p></div>
         </article>
       </div>
     </section>
@@ -141,5 +138,6 @@
   <script src="js/main.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/youtube.js"></script>
 </body>
 </html>
