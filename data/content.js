@@ -46,7 +46,7 @@ window.SITE = {
           "총신대학교 선교대학원 신학석사 (Th.M)",
           "Southwestern Baptist Theological Seminary (D.Min) 수료"
         ] },
-        { heading: "목회 이력", items: [
+        { heading: "목회 이력", timeline: true, items: [   // timeline: 위에서 아래로 이어지는 선으로 표시 ("현재"로 시작하는 줄은 강조)
           "샘물교회",
           "제일성도교회",
           "세계로교회",
