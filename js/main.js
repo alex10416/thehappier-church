@@ -110,22 +110,44 @@
   var pastor = about.pastor || {};
   var photo = $("pastor-photo");
   if (photo) {
-    if (pastor.photo) photo.style.backgroundImage = 'url("' + encodeURI(pastor.photo) + '")';
-    else photo.textContent = (pastor.name || "").charAt(0);
+    if (pastor.photo) {
+      photo.src = pastor.photo;
+      photo.alt = (pastor.name || "") + " " + (pastor.title || "");
+    } else {
+      // 사진이 없으면 이름 첫 글자
+      $("pastor-figure").innerHTML = '<span class="pastor-initial" aria-hidden="true">' + esc((pastor.name || "").charAt(0)) + "</span>";
+    }
   }
-  setHTML("pastor-name", esc(pastor.name) + "<small>" + esc(pastor.title) + "</small>");
-  setHTML("pastor-bio", (pastor.bio || []).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join(""));
-  // 약력: 묶음(안수, 학력, 목회 이력 …)별로
+  setText("pastor-name", pastor.name);
+  setText("pastor-role", [C.name, pastor.title].filter(Boolean).join(" "));
+
+  // 약력: "아세아연합신학대학교 선교학 (B.A)" → 학교 이름 + 학위 표시
+  var degreeItem = function (t) {
+    var m = /^(.*?)\s*\(([A-Z][A-Za-z.]*)\)\s*(수료)?$/.exec(t);
+    return m ? '<span class="ci">' + esc(m[1]) + '</span><span class="deg">' + esc(m[2] + (m[3] ? " " + m[3] : "")) + "</span>"
+             : '<span class="ci">' + esc(t) + "</span>";
+  };
   setHTML("pastor-career", (pastor.career || []).map(function (g) {
-    return '<section class="career-group"><h4>' + esc(g.heading) + '</h4><ul class="plain">' +
-      (g.items || []).map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul></section>";
+    var items = (g.items || []).map(function (it) {
+      if (g.timeline) {
+        var now = /^현재[,\s]*/.test(it);
+        return '<li' + (now ? ' class="now"' : "") + ">" + (now ? '<span class="now-badge">현재</span>' : "") +
+          '<span class="ci">' + esc(it.replace(/^현재[,\s]*/, "")) + "</span></li>";
+      }
+      return "<li>" + degreeItem(it) + "</li>";
+    }).join("");
+    return '<div class="career-row"><dt>' + esc(g.heading) + "</dt><dd><ul class=\"plain" + (g.timeline ? " timeline" : "") + "\">" + items + "</ul></dd></div>";
   }).join(""));
-  // 인사말: \n 은 줄바꿈으로
-  setHTML("greeting", (about.greeting || []).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("") +
-    ((about.greetingVerse || []).length ? '<blockquote class="greeting-verse">' +
-      about.greetingVerse.map(function (v) { return "<p>" + esc(v) + "</p>"; }).join("") + "</blockquote>" : ""));
+
+  // 인사말: \n 은 줄바꿈, 끝의 말씀은 따로 강조
+  var verse = (about.greetingVerse || []).map(function (v) {
+    var m = /^\s*[“"]?(.*?)[”"]?\s*\(([^()]+)\)\s*$/.exec(v);
+    return m ? '<p><span class="vq">' + esc(m[1]) + '</span> <cite>' + esc(m[2]) + "</cite></p>" : "<p>" + esc(v) + "</p>";
+  }).join("");
+  setHTML("greeting", (about.greeting || []).map(function (p) { return "<p>" + esc(p).replace(/\n/g, " <br>") + "</p>"; }).join("") +
+    (verse ? '<blockquote class="greeting-verse">' + verse + "</blockquote>" : ""));
   setHTML("vision", (about.vision || []).map(function (v) {
-    return "<div><h4>" + esc(v.title) + "</h4><p>" + esc(v.text) + "</p></div>";
+    return "<div><h3>" + esc(v.title) + "</h3><p>" + esc(v.text) + "</p></div>";
   }).join(""));
 
   /* ---------- 주일 설교 ---------- */
