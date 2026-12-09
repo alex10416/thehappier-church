@@ -122,28 +122,11 @@
 
   /* ---------- 주일 설교 ---------- */
   var sermon = S.sermon || {};
-  var video = $("sermon-video");
-  if (video) {
-    // videoId 가 없으면 채널의 '라이브 방송' 목록(가장 최근 방송이 맨 앞)을 보여 줍니다.
-    var livePlaylist = "UULV" + String(C.youtubeChannelId || "").slice(2);
-    video.src = sermon.videoId
-      ? "https://www.youtube.com/embed/" + encodeURIComponent(sermon.videoId)
-      : "https://www.youtube.com/embed/videoseries?list=" + livePlaylist;
-  }
+  // 영상은 js/youtube.js 가 가장 최근 라이브 방송으로 채웁니다.
   setText("sermon-date", sermon.date);
   setText("sermon-title", sermon.title);
   setText("sermon-scripture", sermon.scripture);
   setText("sermon-preacher", sermon.preacher);
-  var thumb = $("home-sermon-thumb");
-  if (thumb) {
-    if (sermon.videoId) {
-      thumb.onerror = function () { thumb.remove(); };   // 썸네일을 못 불러오면 하늘색 배경만 표시
-      thumb.src = "https://i.ytimg.com/vi/" + encodeURIComponent(sermon.videoId) + "/hqdefault.jpg";
-      thumb.alt = sermon.title ? sermon.title + " 설교 영상" : "최근 설교 영상";
-    } else {
-      thumb.remove();
-    }
-  }
 
   /* ---------- 찬양 ---------- */
   var praise = S.praise || {};
