@@ -1,12 +1,13 @@
 /* 더행복한교회 — 유튜브 최근 방송
-   - 첫 화면: 가장 최근 라이브 방송을 크게, 그 이전 방송 4개를 옆에 목록으로 보여 줍니다.
+   - 첫 화면: 가장 최근 라이브 방송을 크게, 최근 라이브 방송 4개를 옆에 목록으로 보여 줍니다.
    - 주일 설교 페이지: 가장 최근 라이브 방송을 보여 줍니다.
    js/config.js 에 유튜브 API 키가 있어야 목록을 읽어 올 수 있습니다. (SETUP-YOUTUBE.md 참고)
    키가 없으면 채널의 라이브 방송 재생목록을 그대로 보여 주고, 목록 대신 채널 바로가기를 표시합니다. */
 (function () {
   "use strict";
 
-  var RECENT_COUNT = 4;                 // 옆에 보여 줄 지난 방송 수
+  var RECENT_COUNT = 4;                 // 옆에 보여 줄 방송 수
+  var INCLUDE_FEATURED = true;          // true: 가장 최근 방송부터 4개 / false: 큰 영상으로 나온 방송은 빼고 그다음 4개
   var CACHE_MINUTES = 10;               // 같은 방문자가 다시 열 때 목록을 다시 받지 않는 시간
   var SCAN = 25;                        // 최근 업로드 중 몇 개를 살펴볼지 (라이브가 아닌 영상은 건너뜀)
 
@@ -53,7 +54,8 @@
   function api(path, params) {
     params.key = cfg.apiKey;
     var q = Object.keys(params).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
-    return fetch(API + path + "?" + q).then(function (r) {
+    // 전체 페이지 주소를 함께 보내야 API 키의 웹사이트 제한(예: https://아이디.github.io/*)에 맞습니다.
+    return fetch(API + path + "?" + q, { referrerPolicy: "no-referrer-when-downgrade" }).then(function (r) {
       return r.json().then(function (j) {
         if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
         return j;
@@ -63,6 +65,7 @@
 
   // 채널의 업로드 재생목록 ID (하루 동안 저장)
   function uploadsPlaylist() {
+    if (/^UC[\w-]{22}$/.test(C.youtubeChannelId || "")) return Promise.resolve("UU" + C.youtubeChannelId.slice(2));
     var handle = String(C.youtubeHandle || "").replace(/^@/, "");
     var key = "yt-uploads-" + handle;
     var hit = cacheGet(key, 24 * 60);
@@ -78,7 +81,7 @@
   // 최근 라이브 방송 목록 [{ id, title, start, live }]  (최신순, 예정된 방송은 제외)
   function recentLives() {
     if (!cfg.apiKey) return Promise.reject(new Error("no-key"));
-    var key = "yt-lives-" + String(C.youtubeHandle || "");
+    var key = "yt-lives-v2-" + String(C.youtubeChannelId || C.youtubeHandle || "");
     var hit = cacheGet(key, CACHE_MINUTES);
     if (hit) return Promise.resolve(hit);
     return uploadsPlaylist()
@@ -130,12 +133,13 @@
     }
   }
 
-  function renderRecent(list) {
+  function renderRecent(list, why) {
     if (!recentBox) return;
     if (!list) {
       recentBox.innerHTML =
         '<p class="recent-empty">지난 방송은 유튜브 채널에서 볼 수 있습니다.</p>' +
-        '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(channelUrl) + '">유튜브 채널 열기</a>';
+        '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(channelUrl) + '">유튜브 채널 열기</a>' +
+        (/yt-debug/.test(location.search) ? '<p class="help">[확인용] ' + esc(why === "no-key" ? "js/config.js 에 apiKey 가 비어 있습니다." : why) + "</p>" : "");
       return;
     }
     if (!list.length) { recentBox.innerHTML = '<p class="recent-empty">아직 지난 방송이 없습니다.</p>'; return; }
@@ -162,14 +166,14 @@
         ? (list.filter(function (v) { return v.id === sermon.videoId; })[0] || { id: sermon.videoId })
         : list[0] || null;
       renderHome(featured);
-      renderRecent(list.filter(function (v) { return !featured || v.id !== featured.id; }).slice(0, RECENT_COUNT));
+      renderRecent((INCLUDE_FEATURED ? list : list.filter(function (v) { return !featured || v.id !== featured.id; })).slice(0, RECENT_COUNT));
       if (sermonVideo) sermonVideo.src = featured ? embedUrl(featured.id) : liveListEmbed;
     })
     .catch(function (err) {
       if (err && err.message !== "no-key" && window.console) console.warn("[유튜브] 최근 방송을 불러오지 못했습니다:", err.message);
       var pinned = sermon.videoId ? { id: sermon.videoId } : null;
       renderHome(pinned);
-      renderRecent(null);
+      renderRecent(null, err && err.message);
       if (sermonVideo) sermonVideo.src = pinned ? embedUrl(pinned.id) : liveListEmbed;
     });
 })();
