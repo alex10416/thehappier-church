@@ -30,22 +30,26 @@
 
     <section class="page-body">
       <div class="wrap narrow">
-        <div class="body">
-          <div class="pastor">
-            <div class="pastor-photo" id="pastor-photo" aria-hidden="true"></div>
-            <div>
-              <h3 id="pastor-name"></h3>
-              <ul class="plain bio" id="pastor-bio"></ul>
+        <div class="body about">
+          <section class="pastor-profile" aria-labelledby="pastor-name">
+            <figure class="pastor-figure" id="pastor-figure"><img id="pastor-photo" alt="" width="200" height="271"></figure>
+            <div class="pastor-info">
+              <h2 class="pastor-name" id="pastor-name"></h2>
+              <p class="pastor-role" id="pastor-role"></p>
+              <dl class="career" id="pastor-career"></dl>
             </div>
-          </div>
-          <div class="career" id="pastor-career"></div>
+          </section>
 
-          <h3 class="sub">인사말</h3>
-          <div class="prose" id="greeting"></div>
+          <section class="greeting-sec" aria-labelledby="greeting-h">
+            <h2 class="about-h" id="greeting-h">인사말</h2>
+            <div class="greeting" id="greeting"></div>
+          </section>
 
-          <h3 class="sub">교회 비전</h3>
-          <p class="vision-lead">사랑과 섬김으로 영혼 구원하여 제자 삼는 교회</p>
-          <div class="vision" id="vision"></div>
+          <section class="vision-sec" aria-labelledby="vision-h">
+            <h2 class="about-h" id="vision-h">교회 비전</h2>
+            <p class="vision-lead">사랑과 섬김으로 영혼 구원하여 제자 삼는 교회</p>
+            <div class="vision" id="vision"></div>
+          </section>
         </div>
       </div>
     </section>
