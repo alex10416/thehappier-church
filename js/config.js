@@ -24,5 +24,5 @@ window.SUPABASE_CONFIG = {
    비워 두면 최근 라이브 방송 영상만 나오고, 지난 방송 목록 대신 채널 바로가기가 나옵니다.
    ===================================================================== */
 window.YOUTUBE_CONFIG = {
-  apiKey: "AIzaSyB2NniZMoeKvwnMzZBcrlymFfTz0ZLcPmI"
+  apiKey: "AIzaSyDFYSTZRL7FqRbaJkn-SDRG7wme70bm2k8"
 };
