@@ -522,3 +522,20 @@ ul.plain { list-style: none; padding: 0; }
   .recent-list a { grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
   .recent-title { font-size: 15px; }
 }
+
+/* =========================================================
+   교회 소개: 담임목사 사진·약력, 인사말 말씀
+   ========================================================= */
+.pastor-photo { width: 150px; height: 200px; border-radius: 18px; background-position: center top; }
+.pastor .bio:empty { display: none; }
+.career { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--line); }
+.career-group h4 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--sky-deep); letter-spacing: 0; }
+.career-group li { position: relative; padding-left: 14px; color: var(--ink); font-size: 15.5px; line-height: 1.75; }
+.career-group li::before { content: ""; position: absolute; left: 0; top: .78em; width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
+.greeting-verse { margin: 2em 0 0; padding: 18px 22px; border-left: 3px solid var(--sky); border-radius: 0 12px 12px 0; background: var(--cloud); color: #1B4568; font-size: 16.5px; line-height: 1.8; }
+.greeting-verse p + p { margin-top: .4em; color: var(--ink-soft); }
+
+@media (max-width: 640px) {
+  .pastor-photo { width: 120px; height: 160px; }
+  .career { grid-template-columns: 1fr; gap: 24px; }
+}
